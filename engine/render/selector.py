@@ -95,6 +95,11 @@ def build_narrative_context(
             target = f"{world.characters[cid].name} 私下相信：{belief}"
             if belief not in public:
                 secrets.append(target)
+        agenda = world.characters[cid].hidden_agenda
+        if agenda:
+            target = f"{world.characters[cid].name} 隐藏议程：{agenda}"
+            if target not in secrets:
+                secrets.append(target)
 
     return NarrativeContext(
         chapter_no=chapter_no,

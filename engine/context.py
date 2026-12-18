@@ -94,6 +94,9 @@ def describe_event(
         )
     if event_type == "ModelCallFailed":
         return "系统记录：模型调用失败"
+    text = payload.get("text")
+    if isinstance(text, str) and text:
+        return text
     return f"{actor_name}：{event_type}"
 
 
@@ -218,5 +221,6 @@ def build_character_context(
         known_facts=known_facts,
         beliefs=list(view.beliefs),
         current_goals=list(character.goals),
+        world_notes=list(plugin.describe_world_state(world)) if plugin is not None else [],
         available_actions=available_actions(world, character_id, plugin),
     )

@@ -86,6 +86,7 @@ async def run_story(
 
         for offset in range(ticks_per_chapter):
             tick = tick_start + offset
+            session.begin_tick(tick)
             ctx = StoryContext(
                 world=session.world,
                 views=session.views,

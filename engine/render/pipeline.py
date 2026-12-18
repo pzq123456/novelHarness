@@ -124,7 +124,27 @@ async def generate_chapter(
     rulebook: RuleBook | None = None,
     plugin: StoryPlugin | None = None,
     total_words: int = DEFAULT_TOTAL_WORDS,
+    outline_model=None,
 ) -> Chapter:
+    resolved_plugin = plugin if plugin is not None else story.run.plugin
+    if getattr(resolved_plugin, "render_mode", "scene") == "longform":
+        from engine.render.longform import generate_chapter_longform
+
+        return await generate_chapter_longform(
+            story,
+            meta,
+            ledger=ledger,
+            run_id=run_id,
+            config=config,
+            writer_model=writer_model,
+            critic_model=critic_model,
+            outline_model=outline_model,
+            max_revisions=max_revisions,
+            rulebook=rulebook,
+            plugin=resolved_plugin,
+            total_words=total_words or 3000,
+        )
+
     # 惰性初始化：只有当 Writer 或 Critic 未注入时才构造真实模型。
     # 这样离线测试/自定义模型场景不会因为缺少 API key 而在 build_model 处失败。
     base_model = None

@@ -29,6 +29,10 @@ class Character(BaseModel):
     goals: list[str] = Field(default_factory=list)
     relationships: dict[str, int] = Field(default_factory=dict)
     beliefs: list[str] = Field(default_factory=list)
+    # 非理性人格字段（只对角色本人可见，不进入其他角色的 CharacterSummary）。
+    hidden_agenda: str = ""
+    misbelief: str = ""
+    pressure_point: str = ""
     # 通用题材属性（技能、身份、自定义资源……）：引擎不解释语义，由插件读写。
     attributes: dict[str, Any] = Field(default_factory=dict)
 
@@ -177,6 +181,8 @@ class CharacterContext(BaseModel):
     known_facts: list[str] = Field(default_factory=list)
     beliefs: list[str] = Field(default_factory=list)
     current_goals: list[str] = Field(default_factory=list)
+    # 站内公共遥测/世界广播（所有角色可见的全局状态，由插件钩子生成）。
+    world_notes: list[str] = Field(default_factory=list)
     available_actions: list[str] = Field(default_factory=list)
 
 
@@ -196,7 +202,11 @@ class DecisionTrace(BaseModel):
 
 
 TensionKind = Literal[
-    "same_item", "secret_copresence", "interest_conflict", "relationship_shift"
+    "same_item",
+    "secret_copresence",
+    "interest_conflict",
+    "relationship_shift",
+    "resource_crisis",
 ]
 
 
@@ -299,6 +309,43 @@ class ChapterBeatSheet(BaseModel):
     storylets: list[str] = Field(default_factory=list)
 
 
+class OutlineScene(BaseModel):
+    """长文流水线的大纲场景：按地点/POV 聚合的整场戏，而非按 tick 碎切。"""
+
+    scene_no: int
+    location_id: str
+    pov_character_id: str = ""
+    present_character_ids: list[str] = Field(default_factory=list)
+    purpose: str = ""
+    entry_emotion: str = ""
+    conflict_turn: str = ""
+    exit_hook: str = ""
+    source_event_ids: list[str] = Field(default_factory=list)
+    target_words: int = 1000
+
+
+class ChapterOutline(BaseModel):
+    """戏剧大纲：大纲阶段由确定性 OutlineCritic 先过事实硬门，再交给 Writer。"""
+
+    chapter_no: int
+    title: str = ""
+    synopsis: str = ""
+    scenes: list[OutlineScene] = Field(default_factory=list)
+
+    def render_text(self) -> str:
+        lines = [f"第 {self.chapter_no} 章 · {self.title or '未命名'}", self.synopsis]
+        for scene in self.scenes:
+            lines.append(
+                f"第{scene.scene_no}场 [{scene.location_id}] POV={scene.pov_character_id} "
+                f"约{scene.target_words}字"
+            )
+            lines.append(f"  入场情绪：{scene.entry_emotion}")
+            lines.append(f"  冲突转折：{scene.conflict_turn}")
+            lines.append(f"  退场钩子：{scene.exit_hook}")
+            lines.append(f"  依据事件：{', '.join(scene.source_event_ids)}")
+        return "\n".join(lines)
+
+
 class Chapter(BaseModel):
     chapter_no: int
     title: str
@@ -309,3 +356,4 @@ class Chapter(BaseModel):
     draft_text: str = ""
     text: str = ""
     critique: Critique | None = None
+    outline: ChapterOutline | None = None

@@ -146,7 +146,22 @@ def direct(
                     involvement[character.id] = involvement.get(character.id, 0) + 2
 
     ranked = sorted(world.characters, key=lambda cid: (-involvement.get(cid, 0), cid))
-    actor_ids = ranked[:max_actors]
+    # 并发暗线调度：在贡献度排序基础上强制覆盖尽量多的不同地点，
+    # 避免所有激活角色挤在同一地点"大眼瞪小眼"；同地点再按贡献度补齐。
+    actor_ids: list[str] = []
+    seen_locations: set[str] = set()
+    for cid in ranked:
+        if len(actor_ids) >= max_actors:
+            break
+        location_id = world.characters[cid].location_id
+        if location_id not in seen_locations:
+            actor_ids.append(cid)
+            seen_locations.add(location_id)
+    for cid in ranked:
+        if len(actor_ids) >= max_actors:
+            break
+        if cid not in actor_ids:
+            actor_ids.append(cid)
 
     plot_seed: str | None = None
     goal = ""

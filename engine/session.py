@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from engine.complications import build_complication_event, due_complications
 from engine.events import event_for_action, event_for_rejection
 from engine.ledger import EventLedger
 from engine.perception import project_event
@@ -96,6 +97,40 @@ class SimulationSession:
 
     def set_tick(self, tick: int) -> None:
         self.world.world_time = tick
+
+    def begin_tick(self, tick: int) -> None:
+        """Tick 开始：推进时间 → 引爆到期并发症 → 触发插件自动事件（如维生消耗）。"""
+        self.set_tick(tick)
+        self._fire_due_complications(tick)
+        for event in self.plugin.on_tick(self):
+            self.commit(event)
+
+    def _fire_due_complications(self, tick: int) -> None:
+        deck = self.plugin.complications_deck
+        if deck is None:
+            return
+        while True:
+            due = due_complications(self.world, tick)
+            if not due:
+                return
+            entry = due[0]
+            card = deck.card(str(entry.get("card_id", "")))
+            if card is None:
+                # 卡池被修改后遗留的悬挂项：直接清理，避免死循环。
+                pending = self.world.extras.get("_pending_complications") or []
+                self.world.extras["_pending_complications"] = [
+                    item for item in pending
+                    if not (isinstance(item, dict) and item.get("instance_id") == entry.get("instance_id"))
+                ]
+                continue
+            event = build_complication_event(
+                card,
+                entry,
+                sequence_id=self.world.next_sequence_id,
+                world_time=tick,
+                causation_id=entry.get("trigger_event_id"),
+            )
+            self.commit(event)
 
     def process_proposals(
         self,

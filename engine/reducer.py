@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from engine.complications import schedule_complications
 from engine.events import event_from_dict
 from engine.plugin import StoryPlugin
 from engine.schemas import WorldEvent
@@ -27,6 +28,8 @@ def apply_event(
 
     if plugin is not None:
         plugin.apply_event(next_world, event)
+        # 延迟并发症调度随状态投影一起发生，重放事件序列即可得到同样的挂起项。
+        schedule_complications(next_world, event, plugin.complications_deck)
 
     if event.event_type == "CharacterMoved":
         character = next_world.characters.get(event.actor_id or "")  # type: ignore[arg-type]

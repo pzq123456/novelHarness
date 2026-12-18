@@ -17,6 +17,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from engine.complications import ComplicationDeck
 from engine.rules import RuleBook
 from engine.schemas import (
     ActionProposal,
@@ -39,22 +40,29 @@ class StoryPlugin:
 
     id: str = "generic"
     tags: tuple[str, ...] = ()
+    # "scene" = 旧版逐 tick/逐场渲染；"longform" = 大纲硬校验 + 整章连贯渲染。
+    render_mode: str = "scene"
 
     def __init__(
         self,
         *,
         rules_path: str | Path | None = None,
         story_graph_path: str | Path | None = None,
+        complications_path: str | Path | None = None,
         settlement_tick: int | None = None,
     ) -> None:
         self.rules_path = Path(rules_path) if rules_path is not None else None
         self.story_graph_path = (
             Path(story_graph_path) if story_graph_path is not None else None
         )
+        self.complications_path = (
+            Path(complications_path) if complications_path is not None else None
+        )
         # 该题材在第几个 Tick 结算；None 表示本题材没有自动结算。
         self.settlement_tick = settlement_tick
         self._rulebook: RuleBook | None = None
         self._story_graph: StoryGraph | None = None
+        self._complications_deck: ComplicationDeck | None = None
 
     # ------------------------------------------------------------------
     # 配置
@@ -73,6 +81,17 @@ class StoryPlugin:
         if self._story_graph is None and self.story_graph_path is not None:
             self._story_graph = StoryGraph.load(self.story_graph_path)
         return self._story_graph
+
+    @property
+    def complications_deck(self) -> ComplicationDeck | None:
+        """题材的延迟并发症池（complications.yaml）；未配置时返回 None。"""
+        if (
+            self._complications_deck is None
+            and self.complications_path is not None
+            and self.complications_path.exists()
+        ):
+            self._complications_deck = ComplicationDeck.load(self.complications_path)
+        return self._complications_deck
 
     # ------------------------------------------------------------------
     # 世界模拟钩子
@@ -110,6 +129,14 @@ class StoryPlugin:
         """结算钩子：由 session.settle(tick) 按 settlement_tick 触发。"""
         return []
 
+    def on_tick(self, session: SimulationSession) -> list[WorldEvent]:
+        """每个 Tick 开始时的自动事件（如维生系统自然消耗）。
+
+        返回尚未提交的事件列表，由 ``SimulationSession.begin_tick`` 负责 commit，
+        从而保证账本 → 状态 → 视角的顺序不被绕过。
+        """
+        return []
+
     # ------------------------------------------------------------------
     # Director 钩子
     # ------------------------------------------------------------------
@@ -138,6 +165,10 @@ class StoryPlugin:
     def closeup_probability(self) -> float:
         """每章挂载一次 closeup 卡的概率（0~1）。"""
         return 0.8
+
+    def describe_world_state(self, world: Any) -> list[str]:
+        """站内公共遥测 / 全局广播（所有角色可见的环境与系统状态）。"""
+        return []
 
     def describe_resources(self, context: CharacterContext) -> list[str]:
         """角色决策提示词里的「自身资源」行（可多行）。

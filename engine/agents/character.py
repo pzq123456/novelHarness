@@ -37,6 +37,14 @@ def build_prompt(
         f"性格：{'、'.join(persona.personality) or '无特殊标注'}。",
         f"你的目标：{'；'.join(context.current_goals) or '无特殊标注'}。",
         f"你当前相信：{'；'.join(context.beliefs) or '无特殊标注'}。",
+    ]
+    if persona.misbelief:
+        lines.append(f"你的错误认知（你坚信不疑，但未必属实）：{persona.misbelief}。")
+    if persona.hidden_agenda:
+        lines.append(f"你的隐藏议程（其他角色不知道，可为此隐瞒、嫁祸或破坏）：{persona.hidden_agenda}。")
+    if persona.pressure_point:
+        lines.append(f"你的精神压力点（触及此处容易做出非理性选择）：{persona.pressure_point}。")
+    lines += [
         f"世界时间：{context.world_time}（第 {context.tick} 轮）。",
         f"你所在地点：{context.location.name}（{context.location.id}）。",
         *renderer.describe_resources(context),
@@ -47,6 +55,9 @@ def build_prompt(
         f"- {c.name}（{c.id}，{c.cultivation}，对你的关系值 {c.relationship_to_self}）"
         for c in context.visible_characters
     ] or ["- 无"]
+    if context.world_notes:
+        lines += ["", "## 站内公共遥测 / 世界广播"]
+        lines += [f"- {note}" for note in context.world_notes]
     lines += ["", "## 你所在地点的物品"]
     lines += [
         f"- {renderer.describe_item_summary(item)}"
@@ -69,6 +80,10 @@ def build_prompt(
             "只写可审查的决策依据。"
         ),
         "6. 你不知道的信息不要猜；其他角色的资金、动机和未公开发现不在你的视野内。",
+        (
+            "7. 你可以为了隐藏议程或压力点做出自私、隐瞒、嫁祸、破坏公物甚至损人不利己的选择；"
+            "也可以基于错误认知行动，不必做道德完人。"
+        ),
     ]
     return "\n".join(lines)
 

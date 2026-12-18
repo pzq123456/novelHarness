@@ -56,7 +56,7 @@ def run_simulation(
     )
     session.start()
     for tick in range(max_ticks):
-        session.set_tick(tick)
+        session.begin_tick(tick)
         scheduled = script.get(tick, [])
         record, _ = session.process_proposals(
             [entry.proposal for entry in scheduled],
@@ -75,7 +75,6 @@ async def _decide_tick(
     decide_fn: Callable[[CharacterContext], Awaitable[ActionProposal]],
 ) -> tuple[list[ActionProposal], dict[str, CharacterContext]]:
     """一个 Tick 的角色决策：每个角色独立 context，一次 Graph 调用。"""
-    session.set_tick(tick)
     proposals: list[ActionProposal] = []
     contexts: dict[str, CharacterContext] = {}
     for character_id in actor_ids:
@@ -160,6 +159,7 @@ async def run_llm_simulation(
     selected = actor_ids if actor_ids is not None else sorted(scenario.world.characters)
 
     for tick in range(max_ticks):
+        session.begin_tick(tick)
         proposals, contexts = await _decide_tick(session, selected, tick, decide_fn)
         record, decisions = session.process_proposals(proposals, order=order)
         _record_decisions(session, contexts, decisions, config)

@@ -51,7 +51,12 @@ def check_deterministic_facts(
         soft.extend(plugin_soft)
 
     for secret in context.secrets_to_hide:
-        phrase = secret.split("私下相信：", 1)[-1]
+        if "私下相信：" in secret:
+            phrase = secret.split("私下相信：", 1)[-1]
+        elif "隐藏议程：" in secret:
+            phrase = secret.split("隐藏议程：", 1)[-1]
+        else:
+            phrase = secret
         if phrase and phrase in draft_text:
             hard.append(f"本章提前泄露了尚未公开的信息：{phrase}")
 
