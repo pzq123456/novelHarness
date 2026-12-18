@@ -1,0 +1,16 @@
+# 题材项目包清单：描述这个包是什么、入口在哪、包含哪些数据文件。
+id: qingyun_market
+name: 青云坊市
+version: 1
+description: 灵石竞价拍卖 + 信息差悬疑的仙侠坊市题材包。
+tags: [xianxia, market, auction]
+
+entry:
+  scenario: projects.qingyun_market.scenario:load_scenario
+  plugin: projects.qingyun_market.plugin:QingyunMarketPlugin
+
+files:
+  world: world.yaml
+  characters: characters.yaml
+  rules: world_rules.yaml
+  story_graph: story_graph.yaml

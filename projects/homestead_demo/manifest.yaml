@@ -1,0 +1,18 @@
+# 题材项目包清单：描述这个包是什么、入口在哪、包含哪些数据文件。
+id: homestead_demo
+name: 落霞谷开荒
+version: 1
+description: 春播争田 + 旱灾抉择 + 合作/独吞分收成的田园短篇试水包（零 LLM 可跑）。
+tags: [farming, homestead, low_fantasy]
+
+entry:
+  scenario: projects.homestead_demo.scenario:load_scenario
+  plugin: projects.homestead_demo.plugin:HomesteadPlugin
+  fixed_script: projects.homestead_demo.fixed_script:fixed_script
+
+files:
+  world: world.yaml
+  characters: characters.yaml
+  rules: world_rules.yaml
+  story_graph: story_graph.yaml
+  closeup_cards: closeup_cards.yaml

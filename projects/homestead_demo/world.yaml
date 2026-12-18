@@ -1,0 +1,84 @@
+id: homestead_demo
+name: 落霞谷开荒
+# seed=43：默认章节预算（3500 字）下可复现地命中一张油画特写卡（closeup_cards.yaml）。
+seed: 43
+world_time: 0
+# 场景 Tag：world_rules.yaml 按 Tag 动态注入通用/本题材规则。
+tags: [farming, homestead, low_fantasy]
+
+locations:
+  - id: luoxia_valley
+    name: 落霞谷
+    description: 山坳里的小谷，只有一块黑土灵田和一眼泉渠。
+    attributes: {kind: valley}
+
+items:
+  # 灵田：owner_id 表示使用权归属，None = 尚未定归属（可争）。
+  - id: fertile_field
+    name: 肥沃灵田
+    quantity: 1
+    owner_id: null
+    location_id: luoxia_valley
+    status: available
+    price: 0
+    description: 落霞谷唯一一块黑土灵田，春播只此一块。
+    attributes: {kind: field}
+  # 泉渠存水：owner_id 表示是否被某人独吞，None = 公用。
+  - id: spring_water
+    name: 泉渠存水
+    quantity: 4
+    owner_id: null
+    location_id: luoxia_valley
+    status: available
+    price: 0
+    description: 泉渠里蓄着的水，旱时只够浇一遍田。
+    attributes: {kind: water}
+  - id: seed_a_he
+    name: 阿禾的灵谷种
+    quantity: 4
+    owner_id: a_he
+    location_id: luoxia_valley
+    status: available
+    price: 0
+    description: 阿禾留作春播的灵谷种。
+    attributes: {kind: seed, holder: a_he}
+  - id: seed_shi_bo
+    name: 石伯的灵谷种
+    quantity: 4
+    owner_id: shi_bo
+    location_id: luoxia_valley
+    status: available
+    price: 0
+    description: 石伯留作春播的灵谷种。
+    attributes: {kind: seed, holder: shi_bo}
+  - id: grain_a_he
+    name: 阿禾的粮囤
+    quantity: 0
+    owner_id: a_he
+    location_id: luoxia_valley
+    status: available
+    price: 0
+    description: 阿禾家的粮囤，秋后清点。
+    attributes: {kind: grain, holder: a_he}
+  - id: grain_shi_bo
+    name: 石伯的粮囤
+    quantity: 0
+    owner_id: shi_bo
+    location_id: luoxia_valley
+    status: available
+    price: 0
+    description: 石伯家的粮囤，秋后清点。
+    attributes: {kind: grain, holder: shi_bo}
+
+# 世界级机制状态（WorldState.extras）：引擎不解释语义，由插件 apply_event 读写。
+extras:
+  farming:
+    field:
+      stage: fallow        # fallow → planted → harvested
+      planted_by: null
+      seeds_sown: 0
+      drought: false
+      irrigation: 0
+      irrigators: []
+      cooperation: false
+      harvest: {}

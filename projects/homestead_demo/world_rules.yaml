@@ -1,0 +1,44 @@
+# 落霞谷题材包只读规则（反常识硬约束 + 数值锚点）。
+# 规则通过 tags 与 world.yaml 的 tags 动态匹配；"*" 表示所有场景通用。
+version: 1
+rules:
+  - id: ledger_fact_supremacy
+    title: 账本事实优先
+    tags: ["*"]
+    statement: >-
+      已入账的灵田归属、种子与存水数量、墒情与收成都是既成事实；
+      叙事层只能描写，不能凭空改写归属、库存或分配结果。
+    forbidden_common_sense:
+      - 为了剧情方便凭空变出种子、水或粮食
+      - 用旁白推翻已经落账的收成分配
+
+  - id: no_free_resources
+    title: 资源不可凭空产生
+    tags: ["*"]
+    statement: >-
+      播种、引水、收成都有数量守恒：每播一粒种子少一粒种，每取一份水少一份水，
+      收成只能来自已经播下的种子。
+    numeric_anchors:
+      non_negative: true
+
+  - id: spring_and_drought
+    title: 春播与旱情
+    tags: ["farming", "homestead"]
+    statement: >-
+      落霞谷春播只在一时，谷中只有一块肥沃灵田；春旱时若无水灌溉，已播禾苗会枯死；
+      两家合力灌溉可以多收两斗并平分，一家独吞管理则全归播种者。
+    numeric_anchors:
+      yield_per_seed: 2
+      drought_yield_without_water: 0
+      cooperation_bonus: 2
+    forbidden_common_sense:
+      - 没有水也能在旱年丰收
+      - 一人干活却能凭空多出另一人的口粮
+
+  - id: no_modern_inputs
+    title: 无现代农资
+    tags: ["farming", "homestead", "low_fantasy"]
+    statement: >-
+      落霞谷只有人力、泉渠与节气，没有现代农具、化肥、农药或机械灌溉。
+    forbidden_common_sense:
+      - 化肥、农药、拖拉机、抽水机

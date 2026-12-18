@@ -1,0 +1,116 @@
+# 青云坊市：零 LLM 的 Quest DAG + Storylet 卡池。
+#
+# 这里承接原先硬编码在 Director / 插件里的"章节目标"与"剧情种子"。
+# 引擎只做通用求值：节点推进只沿 next 边、校验 requires 与 advance_when；
+# 卡牌事件模板里的 $focus_item / $focus_location 由引擎解析为焦点物品与地点。
+#
+# 支持的 advance_when / when 条件键：
+#   event_types_all: [事件类型...]   # 这些事件都必须已发生
+#   event_types_any: [事件类型...]   # 至少发生其中一个
+#   item_status: {物品 id: 状态}     # 物品当前状态必须匹配
+#   min_chapter / max_chapter / min_tick
+
+id: qingyun_market
+start: ch1_auction
+focus_item_id: foundation_pill
+
+nodes:
+  - id: ch1_auction
+    chapter_no: 1
+    title: 拍卖会
+    goal: "拍卖会上的筑基丹争夺：谁能在有限灵石内胜出"
+    requires: []
+    next: [ch2_rumor]
+    advance_when: {}
+    storylets: []
+
+  - id: ch2_rumor
+    chapter_no: 2
+    title: 疑云
+    goal: "拍卖落槌后，丹药来源的疑云在坊市扩散"
+    requires: [ch1_auction]
+    next: [ch3_appraisal]
+    advance_when: {}
+    storylets: [rumor]
+
+  - id: ch3_appraisal
+    chapter_no: 3
+    title: 验货
+    goal: "验货结果让丹药价值与彼此信任同时动摇"
+    requires: [ch2_rumor]
+    next: [ch4_vendor_missing]
+    advance_when:
+      item_status:
+        foundation_pill: sold
+    storylets: [appraisal]
+
+  - id: ch4_vendor_missing
+    chapter_no: 4
+    title: 卖家失踪
+    goal: "卖家失踪，三人各怀心思试探利益交换"
+    requires: [ch3_appraisal]
+    next: [ch5_secret]
+    advance_when:
+      event_types_all: [AppraisalResult]
+    storylets: [vendor_missing]
+
+  - id: ch5_secret
+    chapter_no: 5
+    title: 摊牌
+    goal: "秘密摊牌，旧日关系在对抗中重新结算"
+    requires: [ch4_vendor_missing]
+    next: []
+    advance_when:
+      event_types_all: [VendorMissing]
+    storylets: [secret_revealed]
+
+storylets:
+  - id: rumor
+    goal: "坊市里流言四起"
+    weight: 1
+    when: {}
+    tags: [public_info]
+    event:
+      type: RumorSpread
+      importance: 6
+      payload:
+        text: "坊市里悄悄传开：那枚筑基丹的来路并不干净"
+        public_belief: "筑基丹来路存疑"
+
+  - id: appraisal
+    goal: "验货结果动摇丹药估值"
+    weight: 1
+    when: {}
+    tags: [public_info]
+    event:
+      type: AppraisalResult
+      importance: 8
+      payload:
+        item_id: "$focus_item"
+        verdict: "来源存疑，药力不稳"
+        public_belief: "验货结果：丹药来源存疑"
+
+  - id: vendor_missing
+    goal: "拍卖卖家失踪"
+    weight: 1
+    when: {}
+    tags: [public_info]
+    event:
+      type: VendorMissing
+      importance: 7
+      payload:
+        text: "拍卖卖家一夜之间不见踪影"
+        public_belief: "卖家失踪"
+
+  - id: secret_revealed
+    goal: "秘密当众摊牌"
+    weight: 1
+    when: {}
+    tags: [reveal]
+    event:
+      type: SecretRevealed
+      importance: 9
+      actor_id: su_yue
+      payload:
+        text: "苏月当众说出：卖家与李天明暗中往来"
+        public_belief: "卖家与李天明有勾连"

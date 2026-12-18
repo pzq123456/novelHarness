@@ -8,10 +8,11 @@ import asyncio
 from rich.console import Console
 from rich.table import Table
 
-from app.config import settings
-from scenarios.qingyun_market.scenario import load_scenario
-from simulation.runner import fixed_script, run_llm_simulation, run_simulation
-from world.ledger import EventLedger
+from engine.config import settings
+from engine.ledger import EventLedger
+from engine.runner import run_llm_simulation, run_simulation
+from projects.qingyun_market.scenario import load_scenario
+from projects.qingyun_market.script import fixed_script
 
 
 def _print_result(result, console: Console) -> None:
@@ -31,12 +32,7 @@ def _print_result(result, console: Console) -> None:
         )
     console.print(table)
 
-    pill = result.world.items["foundation_pill"]
-    console.print(
-        f"[bold]结果[/bold]: {pill.name} 归属 {pill.owner_id}（{pill.status}）；"
-        f"林渊灵石 {result.world.characters['lin_yuan'].spirit_stones}；"
-        f"事件数 {len(result.events)}；决策留痕 {len(result.traces)}"
-    )
+    console.print(f"[bold]结果[/bold]: {result.plugin.run_summary(result)}")
 
 
 def _run_fixed(console: Console) -> None:

@@ -1,0 +1,37 @@
+# 落霞谷：零 LLM 的 Quest DAG + Storylet 卡池。
+#
+# 短篇试水：1 章 × 4 tick（春播争田 → 播种 → 旱灾 → 抉择/秋收）。
+# 旱灾牌用 when.min_tick=2 卡在播种之后触发，验证 storylet 条件门控与
+# StoryletEngine 的「只走 next 边」推进（本题材图只有一个相位，不涉及跳相）。
+#
+# 条件键：event_types_all / event_types_any / item_status / min_chapter / max_chapter / min_tick
+# 事件模板里 $focus_item / $focus_location 由引擎解析为焦点物品与地点。
+
+id: homestead_demo
+start: ch1_spring
+focus_item_id: fertile_field
+
+nodes:
+  - id: ch1_spring
+    chapter_no: 1
+    title: 春播
+    goal: "开春争田：一块肥沃灵田、两份种子；谁先落锄，谁就要面对天时"
+    requires: []
+    next: []
+    advance_when: {}
+    storylets: [drought]
+
+storylets:
+  - id: drought
+    goal: "春旱突至，泉渠的水只够浇一遍田"
+    weight: 1
+    when:
+      min_tick: 2
+    tags: [disaster]
+    event:
+      type: DroughtStruck
+      importance: 8
+      payload:
+        text: "春旱突至，灵田龟裂，泉渠的水只够浇一遍田"
+        public_belief: "春旱降临"
+        severity: 2

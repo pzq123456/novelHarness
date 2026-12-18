@@ -21,3 +21,6 @@ wheels/
 
 # Runtime data
 data/*.db
+
+# Generated run artifacts (test content; not tracked)
+output/

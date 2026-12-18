@@ -1,0 +1,43 @@
+# 顶层只读世界规则（反常识硬约束 + 数值经济锚点）。
+# 规则通过 tags 与场景 world.yaml 的 tags 动态匹配；"*" 表示所有场景通用。
+# 新题材卡带只需在场景 tags 中声明标签并在此文件补充对应规则，不需要改 Harness 代码。
+version: 1
+rules:
+  - id: ledger_fact_supremacy
+    title: 账本事实优先
+    tags: ["*"]
+    statement: >-
+      已入账的物品归属、角色余额、位置、实体状态与知情状态不可被叙述改写；
+      任何变化都必须通过世界事件落账，叙事层没有修改世界状态的权限。
+    forbidden_common_sense:
+      - 为了剧情方便凭空变出资源或改变归属
+      - 用旁白覆盖已经发生的交易结果
+
+  - id: no_free_resources
+    title: 资源不可凭空产生
+    tags: ["*"]
+    statement: >-
+      任何角色或势力的资源消耗不得超过其当前可用余额；交易必须同时记录付出与对价，
+      世界规则不会因为主角需要就放宽数值约束。
+    numeric_anchors:
+      non_negative: true
+
+  - id: spirit_stone_economy
+    title: 灵石经济锚点
+    tags: ["xianxia", "market"]
+    statement: >-
+      灵石是稀缺交易媒介；出价或购买会冻结/扣除对应灵石，结算失败必须退回物品并释放冻结，
+      不得暗改余额或赊账。
+    numeric_anchors:
+      currency: "灵石"
+      escrow_required: true
+
+  - id: auction_settlement
+    title: 拍卖结算规则
+    tags: ["xianxia", "market", "auction"]
+    statement: >-
+      最高有效出价者在结算时资金足够则中标并完成付款；资金不足、无有效出价或状态异常时
+      必须产生 SettlementFailed 并退回物品，不能静默改判给未出价者。
+    forbidden_common_sense:
+      - 拍卖落槌后无视余额直接交割
+      - 结算失败后不留下任何记录

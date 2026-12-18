@@ -1,0 +1,18 @@
+# 受控随机风格化卡池（“油画特写”）：由引擎的 allocate_word_budget 按固定 seed 抽卡。
+# 每章最多插入 1 段；命中概率由 probability 控制。卡池为空时等价于不启用。
+probability: 0.85
+max_per_chapter: 1
+
+cards:
+  - id: oil_painting_detail
+    prompt: "【油画特写】暂停剧情推进，把镜头怼到眼前某一个具体物件或裂纹上，用浓墨重彩的质感去放大它的光影、灰尘、锈迹或纹理。"
+    min_words: 300
+    max_words: 450
+  - id: sensory_drift
+    prompt: "【感官漫游】暂时冻结时间，纯粹铺陈此刻的风声、泥土气息、温度变化与人物一瞬间的走神。"
+    min_words: 250
+    max_words: 400
+  - id: deadpan_humor
+    prompt: "【冷幽默切片】用一本正经略带荒诞的语调，对当前场景里一个微不足道的小动作或小道具做一段细致的剖析。"
+    min_words: 250
+    max_words: 400

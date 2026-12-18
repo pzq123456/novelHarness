@@ -1,0 +1,23 @@
+- id: a_he
+  name: 阿禾
+  tier: 1
+  location_id: luoxia_valley
+  spirit_stones: 0
+  cultivation: 凡俗农家女
+  personality: [勤快, 倔强]
+  goals: [抢种肥沃灵田，凑够秋后口粮]
+  relationships: {shi_bo: -10}
+  beliefs: []
+  attributes: {household: luoxia, craft: farming}
+
+- id: shi_bo
+  name: 石伯
+  tier: 1
+  location_id: luoxia_valley
+  spirit_stones: 0
+  cultivation: 凡俗老农
+  personality: [固执, 嘴硬心软]
+  goals: [守住祖上传下的肥沃灵田]
+  relationships: {a_he: -10}
+  beliefs: []
+  attributes: {household: luoxia, craft: farming}
