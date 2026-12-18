@@ -1,0 +1,28 @@
+id: qingyun_market
+name: 青云坊市
+seed: 42
+world_time: 0
+locations:
+  - id: qingyun_market
+    name: 青云坊市
+    description: 修真界著名的散修集市，今日有拍卖会。
+  - id: cloud_inn
+    name: 云来客栈
+    description: 坊市外的客栈，相对安静。
+items:
+  - id: foundation_pill
+    name: 筑基丹
+    quantity: 1
+    owner_id: market_vendor
+    location_id: qingyun_market
+    status: auction
+    price: 100
+    description: 一枚稀有筑基丹，将在青云坊市拍卖。
+  - id: spirit_herb
+    name: 凝气草
+    quantity: 3
+    owner_id: market_vendor
+    location_id: qingyun_market
+    status: available
+    price: 20
+    description: 常见低阶灵草。

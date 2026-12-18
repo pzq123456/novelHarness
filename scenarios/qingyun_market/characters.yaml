@@ -1,0 +1,32 @@
+- id: lin_yuan
+  name: 林渊
+  tier: 2
+  location_id: qingyun_market
+  spirit_stones: 200
+  cultivation: 炼气期九层
+  personality: [谨慎, 隐忍]
+  goals: [获得筑基丹]
+  relationships: {li_tianming: -10, su_yue: 5}
+  beliefs: []
+
+- id: su_yue
+  name: 苏月
+  tier: 2
+  location_id: qingyun_market
+  spirit_stones: 80
+  cultivation: 炼气期八层
+  personality: [聪慧, 善于观察]
+  goals: [调查丹药来源]
+  relationships: {lin_yuan: 5}
+  beliefs: []
+
+- id: li_tianming
+  name: 李天明
+  tier: 3
+  location_id: qingyun_market
+  spirit_stones: 190
+  cultivation: 筑基期初期
+  personality: [自负, 好胜]
+  goals: [争夺筑基丹, 压制竞争者]
+  relationships: {lin_yuan: -20}
+  beliefs: []
